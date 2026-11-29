@@ -1,5 +1,29 @@
 # Release decision
 
+## 2026-11-29 — experimental v0.2.0-rc.9
+
+The Windows guest clock now uses a high-resolution waitable timer. On the test
+PC the median wait for a 0.35 ms request fell from 15.53 ms to 0.53 ms. The
+widescreen fix scales both of GF7E01's horizontal object-frustum tests by the
+same amount as the widened perspective. 4:3 and Stretch use the original
+horizontal test. The display regression covers objects in the extra width
+and objects outside the widened frustum.
+
+The normal-speed Windows test used a Ryzen 9 5900XT and RTX 4070 SUPER.
+The rc.8 run reached Fortuna in 4:3 at 2x internal resolution. Its first few
+flight frames arrived roughly 38–60 ms apart. At the same internal resolution
+the rc.9 run reached Fortuna in 16:9, with 2,507 steady flight intervals at
+16.70 ms median and 19.26 ms p99. None exceeded 50 ms after excluding frame
+captures and loading. Both runs reported an effective swap interval of one.
+The scripted route, image and starting card were the same. The tests used
+different aspect ratios and reached the mission at different frame counts.
+
+The candidate still had a first-use shader hitch at mission entry.
+Screenshots confirmed widescreen flight, including ships at the sides of the
+frame. The sampled views do not isolate every reported pop-in case. The
+separate report of distance-based fading in 4:3, the rest of the mission,
+and later missions remain open. See [the release notes](../RELEASE-NOTES.md).
+
 ## 2026-11-29 — experimental v0.2.0-rc.8
 
 This candidate addresses two launch blockers reported in RecompLauncher, updates the

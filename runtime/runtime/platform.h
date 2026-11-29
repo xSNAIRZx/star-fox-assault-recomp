@@ -53,6 +53,8 @@ std::vector<PlatThread> plat_threads();
 bool plat_thread_sched(long tid, uint64_t* run_ns, uint64_t* wait_ns, int* cpu);
 
 // ---- time ----
+// Pace the guest against the host clock. The guest baton serializes calls.
+void plat_sleep_guest_clock(int64_t nanoseconds);
 // Seconds to add to UTC to get local wall-clock time, including any DST in effect.
 long plat_utc_offset_seconds();
 

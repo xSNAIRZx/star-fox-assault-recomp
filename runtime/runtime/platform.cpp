@@ -347,6 +347,29 @@ bool plat_read_at(PlatFile* f, uint64_t offset, void* dst, uint32_t len) {
 // ===========================================================================
 // Shared
 // ===========================================================================
+void plat_sleep_guest_clock(int64_t nanoseconds) {
+#ifdef _WIN32
+    // A normal Windows sleep can round a short pause up to a full 15.6 ms
+    // scheduler tick. A high-resolution timer avoids changing the timer period
+    // for the rest of the process. The guest baton protects this one timer.
+    // Some older SDK headers don't define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION.
+    constexpr DWORD high_resolution = 0x00000002;
+    struct GuestTimer {
+        HANDLE handle = CreateWaitableTimerExW(nullptr, nullptr, high_resolution, TIMER_MODIFY_STATE | SYNCHRONIZE);
+        ~GuestTimer() { if (handle) CloseHandle(handle); }
+    };
+    static GuestTimer timer;
+    if (timer.handle) {
+        LARGE_INTEGER due{};
+        // Win32 takes a negative relative delay in 100 ns units. Round up.
+        due.QuadPart = -(nanoseconds / 100 + (nanoseconds % 100 != 0));
+        if (SetWaitableTimer(timer.handle, &due, 0, nullptr, nullptr, FALSE) &&
+            WaitForSingleObject(timer.handle, INFINITE) == WAIT_OBJECT_0) return;
+    }
+#endif
+    std::this_thread::sleep_for(std::chrono::nanoseconds(nanoseconds));
+}
+
 static long current_tid() {
 #if defined(_WIN32)
     return (long)GetCurrentThreadId();

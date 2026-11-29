@@ -17,7 +17,7 @@ An experimental Windows x64 native recompilation project for the USA GameCube re
 
 [Latest available download](https://github.com/xSNAIRZx/star-fox-assault-recomp/releases/latest) · [Release notes](RELEASE-NOTES.md) · [Validation and known issues](docs/VALIDATION.md)
 
-The experimental rc.8 update fixes build paths containing `#`, the standalone Play Native argument error, and GF7E01 dialogue routing. It also keeps mission code callable for late callbacks after module unload.
+The experimental rc.9 update improves Windows frame pacing and reduces widescreen edge pop-in by matching the game's horizontal visibility test to the wider projection.
 
 ## Launcher preview
 
@@ -42,11 +42,11 @@ The distribution contains source, original launcher artwork, licensed display an
 
 ## Experimental status
 
-The current source candidate is **0.2.0-rc.8**. See the [release assessment](docs/RELEASE-READINESS.md) for checks on this candidate and the gameplay still awaiting verification.
+The current source candidate is **0.2.0-rc.9**. See the [release assessment](docs/RELEASE-READINESS.md) for checks on this candidate and the gameplay still awaiting verification.
 
-The game builds and reaches controller setup after memory-card writes; a final scripted session returned to name entry and did not establish a completed profile or reach a mission. **A crash on a mission's third load (after retrying it twice) is fixed and was checked over five mission loads in a scripted run. The recorded first-boss disappearance is prevented by the arithmetic fix in a recorded replay; live confirmation through the boss fight is pending. The current-thread-pointer crash has not reproduced in any test run, before or after that fix; it may have shared the fixed cause, but that is not established.** Mission completion, later missions, complete audio fidelity and all physical controllers have not been verified. This experimental release candidate is for testing, not a stable full-game release.
+In a normal-speed rc.9 run, a copied profile loaded and the game reached playable flight over Fortuna. A previous scripted run checked the mission retry fix over five mission loads. The recorded first-boss disappearance was prevented in a replay. The live boss fight, mission completion, later missions, the reported current-thread-pointer crash, audio fidelity and physical controllers still need verification.
 
-The native runtime uses OpenGL. Graphics options include Match window or 1x–6x internal resolution, original 4:3, experimental 16:9, stretch, FXAA, Sharp/Smooth output filtering, fullscreen and VSync. Original 4:3 preserves the intended composition. Widescreen changes the 3D projection but still has game-specific culling limits. F8 switches Original/Wide during play; Alt+Enter toggles fullscreen. Higher resolution improves geometry edges without replacing original textures. Sharp with AA Off avoids FXAA softening.
+The native runtime uses OpenGL. Graphics options include Match window or 1x–6x internal resolution, original 4:3, experimental 16:9, stretch, FXAA, Sharp/Smooth output filtering, fullscreen and VSync. Original 4:3 preserves the intended composition. Widescreen widens both the 3D projection and the game's horizontal object visibility test. F8 switches Original/Wide during play. Alt+Enter toggles fullscreen. Higher resolution improves geometry edges without replacing original textures. Sharp with AA Off avoids FXAA softening.
 
 The launcher also provides controller mapping, volume controls, session logs, save backups with pre-restore snapshots, local asset-pack import/rollback, local ZIP updates, credits and an optional separately installed Dolphin fallback. Native asset packs support one active pack and exact-size non-executable replacements. Online update and mod services are not implemented.
 

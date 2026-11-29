@@ -274,6 +274,7 @@ endmacro()
 #   DOL_SHA1 <hex>             the supported build's main.dol
 #   SYMBOLS <file>             decomp-toolkit symbols.txt for that DOL
 #   TABLES <dir>               hle.txt, names.txt, patches.txt, special_calls.txt, idle.txt
+#   [PATCHES <file>]          use a separate patch table in place of TABLES/patches.txt
 #   FPS <n>                    the game's frame rate, for the benchmark's percentage
 #   [IMAGE_DIR <dir>]          where to look for the user's .iso/.ciso (default rom/)
 #   [DOL_FIXUP <script>]       a Python script run as `script <main.dol> <out.dol> <image>`
@@ -316,7 +317,7 @@ endmacro()
 # )
 # The user's image may also be given as -DGAME_ISO=<path>.
 function(gcn_add_game)
-  cmake_parse_arguments(G "" "NAME;TITLE;LABEL;DISC_ID;DOL_SHA1;SYMBOLS;TABLES;FPS;IMAGE_DIR;ANDROID_PACKAGE;VISIONOS_BUNDLE_ID;DOL_FIXUP;REL_SYMBOLS;SHADER_KEYS" "SOURCES;RELS;REL_RUNTIME" ${ARGN})
+  cmake_parse_arguments(G "" "NAME;TITLE;LABEL;DISC_ID;DOL_SHA1;SYMBOLS;TABLES;PATCHES;FPS;IMAGE_DIR;ANDROID_PACKAGE;VISIONOS_BUNDLE_ID;DOL_FIXUP;REL_SYMBOLS;SHADER_KEYS" "SOURCES;RELS;REL_RUNTIME" ${ARGN})
   if(NOT G_LABEL)
     set(G_LABEL "${G_TITLE}")
   endif()
@@ -437,8 +438,12 @@ function(gcn_add_game)
         list(APPEND RECOMP_TOOL_SOURCES ${_rel_syms})
       endif()
     endif()
-    execute_process(COMMAND ${Python3_EXECUTABLE} ${GCN_RECOMP_DIR}/recomp/recomp.py
-                            ${RECOMP_DOL} ${G_SYMBOLS} ${RECOMP_GEN_DIR} ${G_TABLES}
+    set(RECOMP_ARGS "${RECOMP_DOL}" "${G_SYMBOLS}" "${RECOMP_GEN_DIR}" "${G_TABLES}")
+    if(G_PATCHES)
+      list(APPEND RECOMP_ARGS "${G_PATCHES}")
+      list(APPEND RECOMP_TOOL_SOURCES "${G_PATCHES}")
+    endif()
+    execute_process(COMMAND ${Python3_EXECUTABLE} ${GCN_RECOMP_DIR}/recomp/recomp.py ${RECOMP_ARGS}
                     RESULT_VARIABLE RECOMP_RESULT)
     if(NOT RECOMP_RESULT EQUAL 0)
       message(FATAL_ERROR "recompilation failed")

@@ -4,6 +4,7 @@
 
 namespace gx {
 enum class DisplayAspect { Original, Widescreen, Stretch };
+void display_set_guest_aspect(DisplayAspect aspect);
 struct DisplayViewport { int x, y, w, h; };
 inline DisplayViewport display_viewport(int width, int height, DisplayAspect aspect) {
     width = std::max(width, 1);

@@ -1,4 +1,5 @@
 #include "../runtime/gx/display_options.h"
+#include "../runtime/recomp.h"
 #include <cstdio>
 int main() {
     using namespace gx;
@@ -21,6 +22,15 @@ int main() {
     check(display_projection_x(DisplayAspect::Original) == 1.0f);
     check(display_projection_x(DisplayAspect::Widescreen) == 0.75f);
     check(display_projection_x(DisplayAspect::Stretch) == 1.0f);
+    // A bound at 1.0 expands to 4/3 only when the perspective actually widens.
+    check(gcn_scale_cull_x(1.25) > 1.0);
+    display_set_guest_aspect(DisplayAspect::Widescreen);
+    check(gcn_scale_cull_x(1.25) < 1.0);
+    check(gcn_scale_cull_x(1.5) > 1.0);
+    display_set_guest_aspect(DisplayAspect::Original);
+    check(gcn_scale_cull_x(1.25) == 1.25);
+    display_set_guest_aspect(DisplayAspect::Stretch);
+    check(gcn_scale_cull_x(1.25) == 1.25);
     check(display_draw_projection_x(DisplayAspect::Widescreen, true, false, false, true) == 0.75f);
     check(display_draw_projection_x(DisplayAspect::Widescreen, true, false, true, true) == 1.0f);
     check(display_draw_projection_x(DisplayAspect::Widescreen, false, false, false, true) == 0.75f);

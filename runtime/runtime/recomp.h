@@ -126,6 +126,8 @@ double gcn_step_scale(uint32_t pc, double p);
 uint32_t gcn_step_int(uint32_t pc, double p);
 double gcn_step_pow(uint32_t pc, double p, double k);
 double gcn_step_damp(uint32_t pc, double p, double x, double k, double b);
+/* Projects a guest frustum's horizontal test into the selected display aspect. */
+double gcn_scale_cull_x(double distance);
 
 /* How a recompiled function returns. */
 #define RET() do { EXIT(); return; } while (0)

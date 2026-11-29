@@ -3069,6 +3069,7 @@ void render_set_display_options(DisplayAspect aspect, bool fxaa, bool sharp) {
     if (aspect != g_display_aspect) {
         g_present_aspect_valid = false;
         g_frame_has_onscreen_perspective = false;
+        display_set_guest_aspect(aspect);
     }
     g_display_aspect = aspect;
     g_display_fxaa = fxaa;

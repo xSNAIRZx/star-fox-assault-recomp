@@ -27,6 +27,7 @@ gcn_add_game(
   DOL_SHA1 ae7201e7acd5a29acc807d7668a856392fd37ff9
   SYMBOLS "${CMAKE_SOURCE_DIR}/decomp/config/GF7E01/symbols.txt"
   TABLES "${CMAKE_SOURCE_DIR}/recomp"
+  PATCHES "${CMAKE_SOURCE_DIR}/decomp/config/GF7E01/patches.txt"
   FPS 60
   IMAGE_DIR "${CMAKE_SOURCE_DIR}/decomp/orig/GF7E01"
   RELS ${ASSAULT_REL_FILES}

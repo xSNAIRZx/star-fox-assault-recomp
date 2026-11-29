@@ -56,7 +56,7 @@
     },
     {
       "id": "aspect", "label": "Aspect ratio", "in": "args",
-      "help": "4:3 is the picture as designed. 16:9 is experimental: some objects at the edges can pop in late. F8 switches during play.",
+      "help": "4:3 is the picture as designed. Experimental 16:9 widens the picture and its horizontal object visibility. F8 switches during play.",
       "choices": [
         { "label": "Original 4:3", "args": [] },
         { "label": "Widescreen 16:9", "args": ["--aspect=widescreen"] },

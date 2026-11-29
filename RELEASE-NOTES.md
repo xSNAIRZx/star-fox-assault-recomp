@@ -1,4 +1,17 @@
-# 0.2.0-rc.8 — Windows x64 source-build release candidate
+# 0.2.0-rc.9 — Windows x64 source-build release candidate
+
+This experimental update addresses two causes of first-mission stutter and widescreen edge pop-in.
+
+- **Windows frame pacing.** The guest clock now waits on a high-resolution timer, avoiding coarse Windows sleep intervals that delayed flight frames and forced large clock catch-up jumps.
+- **Widescreen object visibility.** The game widens its horizontal object visibility test with the renderer's 16:9 projection, so it can draw objects in the added view at each side. Original 4:3 and Stretch retain their original visibility test.
+
+Rebuild from your own USA `GF7E01` ISO or CISO after installing the update. Standalone installs can use **Install Local ZIP** and then **Import & Build**. Keep `user-data` when updating.
+
+The candidate ran Fortuna at normal speed in 16:9 on a Ryzen 9 5900XT and RTX 4070 SUPER. A steady flight sample of 2,507 frame intervals had a 16.70 ms median and a 19.26 ms 99th percentile after excluding captures and loading. See [the release assessment](docs/RELEASE-READINESS.md) for the comparison with rc.8.
+
+Cold shader compilation can still hitch at mission entry. The separate report of distance fading in 4:3 remains open.
+
+## 0.2.0-rc.8 — Windows x64 source-build release candidate
 
 This experimental update addresses build, launch and gameplay reports.
 

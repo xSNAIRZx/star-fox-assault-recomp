@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static recompiler: GameCube main.dol -> C.
 
-Usage: recomp.py <main.dol> <dtk symbols.txt> <outdir> <tables dir>
+Usage: recomp.py <main.dol> <dtk symbols.txt> <outdir> <tables dir> [patches file]
 
 The tables directory holds the per-game steering files: names.txt, hle.txt,
 patches.txt, special_calls.txt, idle.txt and steps.txt (any may be absent).
@@ -190,7 +190,7 @@ def translate_reloc(pc, i, reloc):
 
 
 def main():
-    dol_path, sym_path, outdir, tables = sys.argv[1:5]
+    dol_path, sym_path, outdir, tables, *patch_file = sys.argv[1:]
     dol = Dol(dol_path)
     modules = load_modules(dol_path + '.modules')
     rels, relocs = load_rels(dol_path)
@@ -347,8 +347,8 @@ def main():
     idle_loops = set(load_kv(os.path.join(tables, 'idle.txt')).keys())
     # patches.txt: "ADDR  <C statement>" replaces the instruction at ADDR.
     patches = {}
-    pp = os.path.join(tables, 'patches.txt')
-    if os.path.exists(pp):
+    pp = patch_file[0] if patch_file else os.path.join(tables, 'patches.txt')
+    if patch_file or os.path.exists(pp):
         for line in open(pp):
             line = line.split('#', 1)[0].rstrip()
             if line.strip():

@@ -2,7 +2,7 @@ param(
   [switch]$IncludeNativePrototype,
   [string]$NativePath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'user-data\verification\desktop-release\Release\assault.exe'),
   [string]$HostToolPath = (Join-Path $PSScriptRoot 'native\assault-image-tool.exe'),
-  [string]$ReleaseVersion = '0.2.0-rc.8',
+  [string]$ReleaseVersion = '0.2.0-rc.9',
   [string]$ArchiveName = '',
   [string]$Stamp = (Get-Date -Format 'yyyyMMdd-HHmmss')
 )
@@ -161,7 +161,7 @@ try {
     'assets/fonts/Orbitron-Variable.ttf','assets/fonts/orbitron-OFL.txt',
     'assets/fonts/font_japanese.bin','assets/fonts/font-licenses.txt',
     'recomp/special_calls.txt','recomp/names.txt','recomp/idle.txt','recomp/hle.txt',
-    'decomp/config/GF7E01/symbols.txt','decomp/config/GF7E01/build.sha1','runtime/CMakeLists.txt','runtime/LICENSE',
+    'decomp/config/GF7E01/symbols.txt','decomp/config/GF7E01/build.sha1','decomp/config/GF7E01/patches.txt','runtime/CMakeLists.txt','runtime/LICENSE',
     'runtime/runtime/hw/exi.cpp','runtime/runtime/disc_mods.cpp','runtime/runtime/assault.manifest','runtime/recomp/rel.py',
     'tools/Build-StarFoxAssault.ps1','tools/Build-NativeGame.ps1','tools/Build-CacheSignature.ps1','tools/Ensure-PortableToolchain.ps1','tools/Build-Launcher.ps1','tools/LauncherBootstrap.cs',
     'tools/Package-Prototype.ps1','tools/Install-PrototypeUpdate.ps1','tools/Track-Session.ps1','tools/LauncherCore.ps1','tools/LauncherNative.ps1','tools/LauncherSaves.ps1','tools/LauncherPages/Home.ps1','tools/LauncherPages/Crashes.ps1','tools/LauncherPages/Library.ps1','tools/LauncherPages/Saves.ps1','tools/LauncherPages/Mods.ps1','tools/LauncherPages/Settings.ps1','tools/LauncherPages/About.ps1','runtime/recomp/dol.py','runtime/recomp/recomp.py','runtime/recomp/ppc.py','runtime/recomp/extract_dol.py'

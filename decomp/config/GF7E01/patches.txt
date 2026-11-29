@@ -1,0 +1,5 @@
+# GF7E01 main.dol: the object visibility routine tests its original horizontal
+# frustum before the renderer widens the projection. Match that projection at
+# both X-plane tests. Leave the Y, radial-distance, and depth tests alone.
+80068D4C { double v = FP_DOUBLE(c, c->f[5].d * gcn_scale_cull_x(c->f[2].d)); c->f[2].d = v; c->fprf_v = v; c->fprf_pending = 1; }
+80068EA0 { double v = FP_DOUBLE(c, c->f[5].d * gcn_scale_cull_x(c->f[2].d)); c->f[2].d = v; c->fprf_v = v; c->fprf_pending = 1; }

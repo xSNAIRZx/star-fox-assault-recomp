@@ -40,6 +40,7 @@ Main weak spots: every control is placed with absolute coordinates (now in 96-DP
 - [x] Build when the selected disc path contains `#`. The runtime reads the default path from a generated header so CMake preserves it (RecompLauncher #160390).
 - [x] Use named ISO/CISO inputs and list both native build outputs in the RecompLauncher setup manifest.
 - [x] Start Windows PowerShell with its own module search path so an inherited PowerShell 7 module cannot break setup.
+- [x] Ship the widescreen patch in the game configuration directory already supported by rc.8's local ZIP installer.
 
 ## Tier 2 — UX and first run
 
