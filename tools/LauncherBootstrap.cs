@@ -53,6 +53,7 @@ internal static class LauncherBootstrap
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.WindowStyle = ProcessWindowStyle.Normal;
+        UseWindowsPowerShellModules(start);
 
         try
         {
@@ -103,6 +104,13 @@ internal static class LauncherBootstrap
         quoted.Append('\\', backslashes * 2);
         quoted.Append('"');
         return quoted.ToString();
+    }
+
+    internal static void UseWindowsPowerShellModules(ProcessStartInfo start)
+    {
+        // Let Windows PowerShell initialize its module paths. A launcher started from
+        // PowerShell 7 can otherwise inherit incompatible copies of built-in modules.
+        start.EnvironmentVariables.Remove("PSModulePath");
     }
 }
 
@@ -159,6 +167,7 @@ internal static class RecompLauncherMode
         start.CreateNoWindow = true;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
+        LauncherBootstrap.UseWindowsPowerShellModules(start);
         start.EnvironmentVariables["STARFOX_ASSAULT_PORTABLE"] = "1";
 
         Console.WriteLine("progress 0 Checking your disc image");

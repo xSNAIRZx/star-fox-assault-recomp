@@ -44,11 +44,11 @@ static uint32_t ucode_hash(uint32_t mm, uint32_t len) {
 }
 
 static void boot_ucode() {
+    const uint32_t hash = ucode_hash(g_boot_iram_mm, g_boot_iram_len);
     LOG(LOG_DSP, "boot ucode: iram mm=%08X dsp=%04X len=%X dram=%X start=%04X hash=%08X", g_boot_iram_mm, g_boot_iram_addr,
-        g_boot_iram_len, g_boot_dram_len, g_boot_start, ucode_hash(g_boot_iram_mm, g_boot_iram_len));
+        g_boot_iram_len, g_boot_dram_len, g_boot_start, hash);
     g_upload_in_progress = false;
     g_next_is_cmdlist = false;
-    const uint32_t hash = ucode_hash(g_boot_iram_mm, g_boot_iram_len);
     if (jaudio_is_ucode(hash)) {
         // Booted again at another vector, it is resuming after another ucode had the DSP.
         if (g_jaudio_init_vector == ~0u) g_jaudio_init_vector = g_boot_start;
@@ -62,7 +62,7 @@ static void boot_ucode() {
     if (g_ax_iram_len && g_boot_iram_len == g_ax_iram_len) {
         bool resume = g_boot_start != g_ax_init_vector;
         g_ucode = UCode::AX;
-        if (!resume) ax_init();
+        if (!resume) ax_init(hash);
         dsp_send_mail(resume ? DSP_RESUME : DSP_INIT, true);
     } else {
         g_ucode = UCode::Card;

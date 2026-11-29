@@ -15,9 +15,9 @@ An experimental Windows x64 native recompilation project for the USA GameCube re
 
 *Custom project cover based on the launcher's hangar artwork. This is fan-project artwork, not the original retail box cover.*
 
-[Latest available download: experimental 0.2.0-rc.7](https://github.com/xSNAIRZx/star-fox-assault-recomp/releases/tag/v0.2.0-rc.7) · [Planned updates](ROADMAP.md) · [Validation and known issues](docs/VALIDATION.md)
+[Latest available download](https://github.com/xSNAIRZx/star-fox-assault-recomp/releases/latest) · [Release notes](RELEASE-NOTES.md) · [Validation and known issues](docs/VALIDATION.md)
 
-The rc.7 download adds portable-folder relocation and faster memory-card writes to rc.6. It remains experimental; see the status below.
+The experimental rc.8 update fixes build paths containing `#`, the standalone Play Native argument error, and GF7E01 dialogue routing. It also keeps mission code callable for late callbacks after module unload.
 
 ## Launcher preview
 
@@ -36,13 +36,13 @@ The first build needs internet access, approximately 280 MB of portable build-to
 
 To move an already-built portable folder without rebuilding, keep your ISO/CISO inside that folder before selecting it in the launcher. The launcher remembers that relative location and verifies the image hash if the folder or drive changes. If the image is stored elsewhere, select it again after moving; an identical image can reuse the native build after its hash is checked.
 
-The portable-folder relocation improvement is included in rc.7.
+Portable-folder relocation is available in rc.7 and later.
 
 The distribution contains source, original launcher artwork, licensed display and replacement fonts, and a standalone image inspector. It excludes game images, extracted game executables, generated game code, precompiled game binaries, personal settings and saves. Each recipient supplies their own supported image and builds locally.
 
 ## Experimental status
 
-The current source candidate is **0.2.0-rc.7**. The package is checked for extraction, file hashes, excluded content, and update rollback. The empty-cache **Import & Build** and bounded startup evidence below is from earlier candidates; the new source has a fresh native build and bounded save-setup runs, but the scripted route did not enter a mission. This verifies build setup and limited startup only, not full-game compatibility.
+The current source candidate is **0.2.0-rc.8**. See the [release assessment](docs/RELEASE-READINESS.md) for checks on this candidate and the gameplay still awaiting verification.
 
 The game builds and reaches controller setup after memory-card writes; a final scripted session returned to name entry and did not establish a completed profile or reach a mission. **A crash on a mission's third load (after retrying it twice) is fixed and was checked over five mission loads in a scripted run. The recorded first-boss disappearance is prevented by the arithmetic fix in a recorded replay; live confirmation through the boss fight is pending. The current-thread-pointer crash has not reproduced in any test run, before or after that fix; it may have shared the fixed cause, but that is not established.** Mission completion, later missions, complete audio fidelity and all physical controllers have not been verified. This experimental release candidate is for testing, not a stable full-game release.
 

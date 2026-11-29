@@ -17,6 +17,7 @@
 // another scale, and a replay of a headset session at scale 1 parted from its recording.
 #include "runtime.h"
 #include "platform.h"
+#include "default_iso.h"
 #include "gx/render.h"
 #include "gx/render_gl.h"
 #include "vr_game.h"
@@ -398,7 +399,7 @@ static bool egl_init() {
 
 // ---------------------------------------------------------------------------
 int main(int argc, char** argv) {
-    std::string iso = GCN_DEFAULT_ISO;
+    std::string iso = kDefaultIso;
     int scale = 0, frames_wanted = 0, seconds = 120;
     for (int i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "--scale=", 8)) scale = atoi(argv[i] + 8);

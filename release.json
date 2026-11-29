@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.0-rc.7",
-  "releaseId": "20261122-200041",
+  "version": "0.2.0-rc.8",
+  "releaseId": "20261129-010745",
   "releaseChannel": "experimental-source",
   "targetPlatform": "Windows x64",
   "packageKind": "source-and-host-tools",
@@ -13,8 +13,8 @@
   "firstNativeBuildRequiresInternet": true,
   "hostInspector": {
     "path": "tools/native/assault-image-tool.exe",
-    "sha256": "3ec820f8644f1fa5336313501cc9f0eee87b768d874ea603f51100ec88934fb4"
+    "sha256": "2b4fea38ba8614368b0123586430bc1b8216ce546540e04d5b68826e828b9743"
   },
   "payloadIntegrityManifest": "SHA256SUMS.txt",
-  "sha256Sidecar": "Star-Fox-Assault-Recomp-v0.2.0-rc.7-Windows-x64-20261122-200041.zip.sha256"
+  "sha256Sidecar": "Star-Fox-Assault-Recomp-v0.2.0-rc.8-Windows-x64-20261129-010745.zip.sha256"
 }

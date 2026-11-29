@@ -3,23 +3,26 @@
   "format": 1,
   "name": "Star Fox Assault Recomp",
   "repo": "xSNAIRZx/star-fox-assault-recomp",
-  "game": {
-    "kind": "iso",
-    "label": "Your disc image (.iso or .ciso) of the USA GameCube release, GF7E01.",
-    "check": { "ids": ["GF7E01"] },
-    "dumps": [
-      { "name": "USA", "size": 1459978240, "crc32": "07166d23" }
-    ]
-  },
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your disc image (.iso or .ciso) of the USA GameCube release, GF7E01.",
+      "formats": [{ "type": "file", "extensions": ["iso", "ciso"] }],
+      "check": { "ids": ["GF7E01"] },
+      "dumps": [
+        { "name": "USA", "size": 1459978240, "crc32": "07166d23" }
+      ]
+    }
+  ],
   "prepare": {
     "program": ["Star Fox Assault Recomp.exe"],
-    "args": ["--prepare", "--game", "{game}"],
+    "args": ["--prepare", "--game={input:game}"],
     "label": "Recompiling the game from your disc. The first time downloads about 280 MB of build tools and can take 20 minutes or more.",
-    "timeout": 5400
+    "done": ["{install}/build-desktop/Release/assault.exe", "{install}/user-data/native-build-info.json"]
   },
   "start": {
     "program": ["Star Fox Assault Recomp.exe"],
-    "args": ["--play", "--game", "{game}", "--no-input-log"]
+    "args": ["--play", "--game={input:game}", "--no-input-log"]
   },
   "saves": ["{install}/user-data/native-run/saves/memcard_a.raw"],
   "folders": {

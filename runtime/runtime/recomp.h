@@ -384,8 +384,8 @@ uint32_t rels_canon(uint32_t a);
 uint32_t rels_bind(uint32_t a);
 /* GCN_REL_TRACE: report a call into a module copy whose memory a later link reused. */
 void rels_trace_call(uint32_t addr, uint32_t lr, uint32_t sp);
-/* Where a module's section is now: the address OSLink gave it, 0 while the module (by its
-   REL id) is not linked. For a game's own code that reads a module's data. */
+/* The last registered section address for this REL ID, including after OSUnlink.
+   For a game's own code that reads a module's resident data. */
 uint32_t rels_section_address(uint32_t module_id, uint32_t section);
 void rels_linking(uint32_t module_info);
 void rels_linked(uint32_t module_info);

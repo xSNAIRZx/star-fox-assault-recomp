@@ -14,8 +14,8 @@
 //     is where the game linked the module. rels_canon maps it to the canonical address,
 //     which the function table and the module's jump tables are keyed by.
 //
-// The generated code calls rels_linked after every successful OSLink/OSLinkFixed and
-// rels_unlinked before every OSUnlink, so both stay exactly as the game's module list.
+// The generated code records successful links and unlinks. OSUnlink removes the
+// module from the SDK's list while callbacks can still call its resident code.
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -37,7 +37,7 @@ uint32_t g_rel_base[REL_MAX_MODULES * REL_MAX_SECTIONS];
 
 namespace {
 
-// The executable sections currently linked: [base, base + size) maps to canon.
+// The resident executable sections: [base, base + size) maps to canon.
 struct Live { uint32_t base, size, canon, module, info, section; };
 constexpr int MAX_LIVE = 512;
 Live g_live[MAX_LIVE];
@@ -63,10 +63,9 @@ bool live_matches(const Live& live) {
     if (live.section >= count || count > REL_MAX_SECTIONS) return false;
     uint32_t table = LD32(info + 0x10);
     if (table < 0x80000000u) table += info;
-    // OSUnlink can restore the module header's section table to file-relative offsets
-    // before invoking its epilog callback. Validate every section against the compiled
-    // module variant, then accept either that raw header or the absolute linked layout.
-    // In both cases this Live base remains the address of the resident code being called.
+    // OSUnlink restores the file-relative section table while leaving the file in RAM.
+    // In that state the stored section bases are still valid until a new link takes
+    // them over. A callback into an older copy cannot use the new copy's data.
     const RecompRel& module = g_recomp_rels[live.module];
     bool found = false;
     for (uint32_t i = 0; i < module.count; i++) {
@@ -78,8 +77,12 @@ bool live_matches(const Live& live) {
         if (section.index != live.section) continue;
         found = true;
         const uint32_t base = descriptor & ~1u;
-        if (base >= 0x80000000u && base != live.base) return false;
-        if (base < 0x80000000u && (uint64_t)info + base + section.size > 0x81800000u) return false;
+        if (base >= 0x80000000u) {
+            if (base != live.base) return false;
+        } else if (static_cast<uint64_t>(info) + base != live.base ||
+                   g_rel_base[live.module * REL_MAX_SECTIONS + live.section] != live.base) {
+            return false;
+        }
     }
     return found;
 }
@@ -173,9 +176,12 @@ std::string module_name(uint32_t info) {
     char buf[64];
     snprintf(buf, sizeof buf, "module%u", LD32(info));
     if (!strings || !len || len > 256) return buf;
+    // The SDK adds the string-table base at link time and subtracts it at unlink.
+    const uint64_t name = off >= 0x80000000u ? off : static_cast<uint64_t>(strings) + off;
+    if (name < 0x80000000u || name + len > 0x81800000u) return buf;
     std::string path;
     for (uint32_t i = 0; i < len; i++) {
-        char ch = (char)LD8(strings + off + i);
+        char ch = (char)LD8(static_cast<uint32_t>(name) + i);
         if (!ch) break;
         path += ch;
     }
@@ -327,15 +333,17 @@ void rels_linked(uint32_t info) {
         const uint32_t base = LD32(table + s.index * 8) & ~1u;
         g_rel_base[k * REL_MAX_SECTIONS + s.index] = base;
         if (!s.exec) continue;
-        // Game-specific linkers can reuse an executable section address without
-        // reaching the SDK OSUnlink hook. Retire any older mapping that overlaps
-        // the section being registered, even if its OSModuleInfo lived elsewhere.
+        // Retire overlaps and stale instances of this section. An unlinked instance
+        // at a different address cannot dispatch once its section base is replaced.
         const uint64_t end = (uint64_t)base + s.size;
         int n = g_live_count.load(std::memory_order_relaxed);
         for (int j = 0; j < n; j++) {
             const Live& live = g_live[j];
-            if (live.size && (uint64_t)base < (uint64_t)live.base + live.size &&
-                             (uint64_t)live.base < end) {
+            if (!live.size) continue;
+            const bool overlaps = (uint64_t)base < (uint64_t)live.base + live.size &&
+                                  (uint64_t)live.base < end;
+            const bool stale = live.module == (uint32_t)k && live.section == s.index && !live_matches(live);
+            if (overlaps || stale) {
                 g_live[j].size = 0;
             }
         }
@@ -361,12 +369,9 @@ void rels_linked(uint32_t info) {
 }
 
 void rels_unlinked(uint32_t info) {
-    const int k = module_index_for_info(info);
-    forget(info);
-    if (k >= 0) {
-        for (uint32_t s = 0; s < REL_MAX_SECTIONS; s++) g_rel_base[k * REL_MAX_SECTIONS + s] = 0;
-        LOG(LOG_OS, "OSUnlink: %s at %08X\n", g_recomp_rels[k].name, info);
-    }
+    // The SDK leaves code and data resident. Keep both the mapping and section bases
+    // for callbacks that run after unlink. rels_linked replaces reused mappings.
+    LOG(LOG_OS, "OSUnlink: %s at %08X\n", module_name(info).c_str(), info);
 }
 
 uint32_t rels_section_address(uint32_t module_id, uint32_t section) {

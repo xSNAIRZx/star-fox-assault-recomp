@@ -1,4 +1,4 @@
-# Exercise the windowless bootstrap's build/image identity check with synthetic files only.
+# Exercise the windowless bootstrap with synthetic files only.
 # Build-Launcher.ps1 must run first; no game image or native game executable is needed.
 param([string]$ProjectRoot = '')
 $ErrorActionPreference = 'Stop'
@@ -64,6 +64,47 @@ try {
   $matches = Invoke-BuildImageCheck $check $project $exe $movedImage
   if ($matches) { throw 'The bootstrap reused a build for different image contents.' }
   Write-Output 'launcher bootstrap portability tests: 3 passed, 0 failed'
+
+  $toolDir = Join-Path $project 'tools'
+  $shadowModule = Join-Path $scratch 'modules\Microsoft.PowerShell.Utility'
+  [void][IO.Directory]::CreateDirectory($toolDir)
+  [void][IO.Directory]::CreateDirectory($shadowModule)
+  $incompatibleModule = @'
+function Get-FileHash { throw 'An incompatible module shadowed Windows PowerShell Get-FileHash.' }
+Export-ModuleMember -Function Get-FileHash
+'@
+  [IO.File]::WriteAllText((Join-Path $shadowModule 'Microsoft.PowerShell.Utility.psm1'),$incompatibleModule)
+  $copy = Join-Path $project 'Star Fox Assault Recomp.exe'
+  [IO.File]::Copy($bootstrapPath,$copy)
+  $worker = @'
+param([string]$GameImage,[switch]$UsePortableToolchain,[string]$ProgressFile)
+$ErrorActionPreference = 'Stop'
+if ((Get-FileHash -LiteralPath $GameImage).Hash.Length -ne 64) { exit 9 }
+[IO.File]::WriteAllText($ProgressFile,'{"phase":"Ready to play","percent":100}')
+'@
+  [IO.File]::WriteAllText((Join-Path $toolDir 'Build-StarFoxAssault.ps1'),$worker)
+
+  $start = [Diagnostics.ProcessStartInfo]::new()
+  $start.FileName = $copy
+  $start.Arguments = '--prepare "--game=' + $movedImage + '"'
+  $start.UseShellExecute = $false
+  $start.CreateNoWindow = $true
+  $start.RedirectStandardOutput = $true
+  $start.RedirectStandardError = $true
+  $start.EnvironmentVariables['PSModulePath'] = (Split-Path -Parent $shadowModule) + ';' + (Join-Path $PSHOME 'Modules')
+  $prepare = [Diagnostics.Process]::Start($start)
+  try {
+    if (-not $prepare.WaitForExit(30000)) {
+      $prepare.Kill()
+      throw 'The synthetic setup process exceeded its time limit.'
+    }
+    $output = $prepare.StandardOutput.ReadToEnd()
+    $errors = $prepare.StandardError.ReadToEnd()
+    if ($prepare.ExitCode -ne 0 -or $output -notmatch 'progress 1\.000 Ready to play') {
+      throw "The bootstrap could not load Windows PowerShell modules. Exit $($prepare.ExitCode). $output $errors"
+    }
+    Write-Output 'launcher bootstrap PowerShell module isolation: PASS'
+  } finally { $prepare.Dispose() }
 }
 finally {
   $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar

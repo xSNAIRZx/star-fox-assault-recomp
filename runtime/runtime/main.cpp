@@ -2,6 +2,7 @@
 // batches produced by the guest thread.
 #include "runtime.h"
 #include "platform.h"
+#include "default_iso.h"
 #include "input_script.h"
 #include "input_log.h"
 #include "input_map.h"
@@ -355,7 +356,7 @@ int main(int argc, char** argv) {
         plat_relaunch(s_argv);
     });
     // Default: the image the build was configured with, else the first image in ./rom
-    std::string iso_default = GCN_DEFAULT_ISO;
+    std::string iso_default = kDefaultIso;
     if (!plat_readable(iso_default.c_str())) iso_default = plat_find_file("rom", ".iso");
     if (iso_default.empty()) iso_default = plat_find_file("rom", ".ciso");
     const char* iso = iso_default.c_str();

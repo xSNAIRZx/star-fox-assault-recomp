@@ -66,13 +66,12 @@ them and records successful links and unlinks. Some games keep their loader anon
 for those, the first indirect call to an unmapped code address scans the SDK module list
 at `0x800030C8`, identifies the compiled module by ID, name or section sizes, and registers
 its linked section bases. `rels_linked` (`runtime/rels.cpp`) reads the section bases from
-the module header after the linker has made them absolute; `rels_unlinked` forgets a link
-when the hook is available. `call_indirect` maps a runtime code address -- a callback or
+the module header after the linker has made them absolute. `OSUnlink` leaves code and data
+in memory, so a pending callback can still run with its section bases. A subsequent link
+replaces overlapping code mappings, and relinking the same REL registers its new bases.
+`call_indirect` maps a runtime code address -- a callback or
 vtable entry -- to its canonical address with `rels_canon`. Data the linker relocates is
 in guest memory as the game linked it. `--log=os` prints each registered module.
-
-Nothing checks that a module's code is only entered while it is linked; the game cannot
-do otherwise on the console either.
 
 A module's code finds its own data through `g_rel_base`, which holds one set of section
 bases per compiled module: the last link registered. Without the hooks, a game can unlink a
@@ -82,6 +81,6 @@ earlier mapping, so nothing re-reads the header. The code would then use the pre
 copy's freed sections, which by then belong to whatever was loaded next. So `rels_canon`
 compares the header's section bases with `g_rel_base` whenever a call resolves through a
 mapping, and registers the link again when they differ. A header restored to file offsets
-(an unlink in progress, running the module's epilog) leaves the bases as they are.
+(during or after unlink) can still resolve while it owns the recorded section bases.
 `GCN_REL_TRACE=1` ([diagnostics.md](diagnostics.md)) shows links, reuse and calls into reused
 copies.

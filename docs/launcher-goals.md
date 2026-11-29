@@ -36,6 +36,10 @@ Main weak spots: every control is placed with absolute coordinates (now in 96-DP
 - [x] Report `REBUILD REQUIRED` with a reason instead of `UPDATE AVAILABLE`.
 - [x] Cache the recursive source-freshness scan per session; reset after a build or package install.
 - [x] Keep a native build usable after the portable folder moves: resolve an in-folder ISO by relative path and verify a moved/re-timestamped image by SHA-256 before reusing the build (issue #6). Rebinding the verified image path keeps later launches fast.
+- [x] Pass each graphics switch as a separate argument to Play Native and pass no argument for disabled enhancements. This fixes the Windows PowerShell ArgumentList error reported in RecompLauncher #141321.
+- [x] Build when the selected disc path contains `#`. The runtime reads the default path from a generated header so CMake preserves it (RecompLauncher #160390).
+- [x] Use named ISO/CISO inputs and list both native build outputs in the RecompLauncher setup manifest.
+- [x] Start Windows PowerShell with its own module search path so an inherited PowerShell 7 module cannot break setup.
 
 ## Tier 2 — UX and first run
 

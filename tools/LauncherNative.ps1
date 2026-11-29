@@ -113,7 +113,7 @@ function Get-NativeSessionArgumentList($Settings, [string]$HdTextureDir, [string
   if (-not [bool]$Settings.inputLog) { $list.Add('--no-input-log') }
   if ([bool]$Settings.muteMusic) { $list.Add('--no-music') }
   if ([string]$Settings.controls) { $list.Add('--controls=' + (ConvertTo-NativeArgument ([string]$Settings.controls))) }
-  foreach ($argument in @(Get-NativeEnhancementArgumentList $Settings $HdTextureDir $TextureDumpDir)) { $list.Add($argument) }
+  $list.AddRange((Get-NativeEnhancementArgumentList $Settings $HdTextureDir $TextureDumpDir))
   $list.Add((ConvertTo-NativeArgument ([string]$Settings.disc)))
   return $list.ToArray()
 }

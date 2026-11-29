@@ -347,6 +347,7 @@ try {
   $session = Get-LauncherSettingDefaults
   $session.disc = 'C:\Games\Star Fox\SFA.iso'
   $plain = @(Get-NativeSessionArgumentList $session 'C:\hd' 'C:\dump')
+  Assert-True ($plain -notcontains $null -and $plain -notcontains '') 'default launch has no empty Start-Process arguments'
   Assert-Equal ('--vsync={0}' -f [int][bool]$session.vsync) ($plain | Where-Object { $_ -like '--vsync=*' }) 'vsync follows the profile'
   Assert-Equal '--volume=100' ($plain | Where-Object { $_ -like '--volume=*' }) 'volume passed'
   Assert-True ($plain -contains '--no-input-log') 'input log off by default'
@@ -354,9 +355,10 @@ try {
   Assert-Equal '"C:\Games\Star Fox\SFA.iso"' $plain[-1] 'game image last and quoted'
   Assert-Equal (@(Get-NativeGraphicsArgumentList $session.scale $session.aspect $session.aa $session.filter) -join ' ') (($plain[0..3]) -join ' ') 'graphics arguments first'
   $session.vsync = -not [bool]$session.vsync; $session.volume = 35; $session.deadzone = '7'; $session.fullscreen = $true
-  $session.inputLog = $true; $session.muteMusic = $true; $session.controls = 'D:\My Pads\controls.txt'; $session.anisotropy = '16'
+  $session.inputLog = $true; $session.muteMusic = $true; $session.controls = 'D:\My Pads\controls.txt'
+  $session.anisotropy = '16'; $session.trilinear = $true; $session.softParticles = $true
   $full = @(Get-NativeSessionArgumentList $session 'C:\hd' 'C:\dump')
-  foreach ($expected in @(('--vsync={0}' -f [int][bool]$session.vsync),'--volume=35','--deadzone=7','--fullscreen','--no-music','--controls="D:\My Pads\controls.txt"','--anisotropy=16')) {
+  foreach ($expected in @(('--vsync={0}' -f [int][bool]$session.vsync),'--volume=35','--deadzone=7','--fullscreen','--no-music','--controls="D:\My Pads\controls.txt"','--anisotropy=16','--trilinear=1','--soft-particles=1')) {
     Assert-True ($full -contains $expected) "session argument $expected"
   }
   Assert-True (-not ($full -contains '--no-input-log')) 'input log on when chosen'

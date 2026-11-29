@@ -1,4 +1,23 @@
-# Release decision: experimental candidate published as Latest
+# Release decision
+
+## 2026-11-29 — experimental v0.2.0-rc.8
+
+This candidate addresses two launch blockers reported in RecompLauncher, updates the
+Easy Setup manifest, and changes dialogue mixing and REL lifetime handling. See
+[the release notes](../RELEASE-NOTES.md) for the changes and [the player reports](https://recomplauncher.com/game/star-fox-assault-recomp)
+for the original symptoms.
+
+Validation covers Windows PowerShell 5.1 launch arguments, RecompLauncher SDK schema,
+an extracted native build from a GF7E01 CISO under a directory containing `#`, and
+regressions for the GF7E01 AuxA mixer and post-unlink REL callbacks. The test suite
+also checks setup under an inherited incompatible PowerShell module path.
+
+Player confirmation is still needed for portrait motion, the Fortuna transition,
+mission completion, the current-thread crash, the live first boss, first-mission
+stutter and geometry pop-in. The prior 30 fps scene measurements do not explain
+the reported first-mission stutter. This is an experimental release.
+
+## 2026-11-22 — experimental v0.2.0-rc.7
 
 **v0.2.0-rc.7 was published on 2026-11-22 as the repository's Latest release at the owner's
 request. It remains an experimental source-build candidate; a stable gameplay release is

@@ -1,4 +1,19 @@
-# 0.2.0-rc.7 — Windows x64 source-build release candidate
+# 0.2.0-rc.8 — Windows x64 source-build release candidate
+
+This experimental update addresses build, launch and gameplay reports.
+
+- **Builds in paths containing `#` now compile.** The native default disc path is written to a generated header, avoiding CMake's handling of `#` in compiler definitions. Addresses RecompLauncher report #160390.
+- **Play Native works with enhancements off.** The standalone launcher passes each enabled graphics switch separately and omits disabled switches. This fixes the ArgumentList error reported on rc.5 through rc.7 in RecompLauncher #141321.
+- **Windows PowerShell setup** loads its own built-in modules even when the launcher is started from PowerShell 7.
+- **RecompLauncher setup** now asks for an ISO or CISO explicitly and checks for the locally built executable and its build record.
+- **Talking portraits.** The confirmed GF7E01 AX microcode now sends dialogue to the AuxA bus that drives mouth motion. The audio routing is covered by a regression test. Portrait motion still needs an in-game check. Addresses RecompLauncher #151906. Thanks to [bossman-CT](https://github.com/bossman-CT/gcn-recomp/commit/567ece94c60ae8891fd142db1903c027b5891eb8) for the mixer diagnosis.
+- **Mission transitions.** The runtime keeps unlinked REL code callable at its original address until a replacement takes over. A regression test covers the kind of late callback reported on the way into Fortuna. A live Fortuna run is still pending. Thanks to [bossman-CT](https://github.com/xSNAIRZx/star-fox-assault-recomp/issues/5) for the loader trace.
+
+Use your own USA `GF7E01` ISO or CISO. RecompLauncher can rebuild after the update. For a standalone install, preserve `user-data` and run **Import & Build** after updating.
+
+First-mission stutter and visual pop-in are still open. Original 4:3 avoids the known edge-culling limitation of the experimental widescreen mode. Mission completion, later missions, the reported current-thread crash and a live first-boss fight still need verification.
+
+## 0.2.0-rc.7 — Windows x64 source-build release candidate
 
 Experimental source package for testing; not a stable full-game release. Users provide their
 own USA GF7E01 ISO/CISO and build locally. Extract into a new writable folder, then copy the

@@ -1,4 +1,4 @@
-// High-level emulation of the AX audio ucode (the "old" 2001 GameCube variant):
+// High-level emulation of the GameCube AX audio ucode:
 // processes the command lists the AX library sends, mixes voices from ARAM and
 // writes the final 5ms stereo block that the AI DMA plays.
 #include "../runtime.h"
@@ -17,6 +17,10 @@ constexpr int SPF = 5 * SPMS;     // samples per 5ms frame
 int32_t g_left[SPF], g_right[SPF], g_surround[SPF];
 int32_t g_auxa_l[SPF], g_auxa_r[SPF], g_auxa_s[SPF];
 int32_t g_auxb_l[SPF], g_auxb_r[SPF], g_auxb_s[SPF];
+
+// DSP upload fingerprint from GF7E01. Its 2004 AX mixer word uses per-output flags.
+constexpr uint32_t ASSAULT_AX_UCODE_HASH = 0x3DAF59B9;
+bool g_per_output_mixer;
 
 // ---- parameter block (word indices into the big-endian u16 array) ----
 enum {
@@ -128,6 +132,36 @@ void mix_add(int32_t* out, const int16_t* in, int n, PB& pb, int vol_idx, bool r
     pb.w[vol_idx] = vol;
 }
 
+void mix_per_output(PB& pb, const int16_t* samples, int offset) {
+    struct Output {
+        int32_t* buffer;
+        uint16_t enable_mask;
+        uint16_t ramp_mask;
+    };
+    // Entries are in parameter-block mixer order. Surround sends to AuxA and AuxB
+    // have independent ramps. 0x4000 marks Dolby Pro Logic II without changing the
+    // enable and ramp bits used here.
+    static constexpr Output outputs[] = {
+        {g_left,     0x0001, 0x0008},
+        {g_right,    0x0002, 0x0008},
+        {g_auxa_l,   0x0010, 0x0040},
+        {g_auxa_r,   0x0020, 0x0040},
+        {g_auxb_l,   0x0200, 0x0800},
+        {g_auxb_r,   0x0400, 0x0800},
+        {g_auxb_s,   0x1000, 0x2000},
+        {g_surround, 0x0004, 0x0008},
+        {g_auxa_s,   0x0080, 0x0100},
+    };
+    const uint16_t control = pb.w[PB_MIXER_CONTROL];
+    int volume_word = PB_MIXER;
+    for (const Output& output : outputs) {
+        if (control & output.enable_mask) {
+            mix_add(output.buffer + offset, samples, SPMS, pb, volume_word, control & output.ramp_mask);
+        }
+        volume_word += 2;
+    }
+}
+
 extern int g_stat_voices;
 void process_voice(PB& pb, int offset) {
     if (!pb.w[PB_RUNNING]) return;
@@ -157,6 +191,10 @@ void process_voice(PB& pb, int offset) {
         uint16_t v = pb.w[PB_VOL];
         samples[i] = (int16_t)std::clamp(((int32_t)samples[i] * v) >> 15, -32767, 32767);
         pb.w[PB_VOL] = (uint16_t)(v + (int16_t)pb.w[PB_VOL_DELTA]);
+    }
+    if (g_per_output_mixer) {
+        mix_per_output(pb, samples, offset);
+        return;
     }
     // Old (2001) ucode mixer control: main L/R always; bit0 AuxA, bit1 AuxB,
     // bit2 surround, bit3 volume ramps. Bit4 selects Dolby Pro Logic II mixing, where
@@ -276,7 +314,11 @@ void output(uint32_t surround_addr, uint32_t lr_addr) {
 
 }  // namespace
 
-void ax_init() {}
+void ax_init(uint32_t ucode_hash) {
+    g_per_output_mixer = ucode_hash == ASSAULT_AX_UCODE_HASH;
+    LOG(LOG_DSP, "AX: ucode %08X, mixer control %s", ucode_hash,
+        g_per_output_mixer ? "per output" : "compact");
+}
 
 void ax_process_cmdlist(uint32_t addr, uint16_t size) {
     uint32_t pb_addr = 0;

@@ -584,7 +584,7 @@ function(gcn_add_game)
   endif()
 
   # What the runtime knows about the game it was built for. The image, the label and the
-  # frame rate are read only by the entry points (GCN_ENTRY_DEFS), which every target
+  # frame rate are read only by the entry points, which every target
   # compiles for itself; with them out of the rest, the runtime below the frontends is
   # compiled once for all of a build's targets (gcn_core), and changing one of them
   # compiles no more than the entry points again.
@@ -594,8 +594,14 @@ function(gcn_add_game)
   if(GCN_GUEST_CHECKS)
     list(APPEND GCN_GAME_DEFS GCN_GUEST_CHECKS)
   endif()
+  # CMake can drop preprocessor definitions containing '#' on some generators.
+  # Keep the default image path in a generated header, with C++ string escaping.
+  string(REPLACE "\\" "\\\\" _default_iso_literal "${GAME_ISO}")
+  string(REPLACE "\"" "\\\"" _default_iso_literal "${_default_iso_literal}")
+  string(REPLACE "\r" "\\r" _default_iso_literal "${_default_iso_literal}")
+  string(REPLACE "\n" "\\n" _default_iso_literal "${_default_iso_literal}")
+  configure_file("${RT}/default_iso.h.in" "${RECOMP_GEN_DIR}/default_iso.h" @ONLY)
   set(GCN_ENTRY_DEFS
-    GCN_DEFAULT_ISO="${GAME_ISO}"
     GCN_APP_LABEL="${G_LABEL}"
     GCN_GAME_FPS=${G_FPS})
 
@@ -738,9 +744,7 @@ function(gcn_add_game)
     target_link_libraries(${G_NAME} PRIVATE gcn_core ${G_NAME}_android game_recomp native_app_glue ${OPENXR_LIB} EGL android log aaudio)
     target_compile_options(${G_NAME} PRIVATE ${GCN_RUNTIME_WARNINGS})
     # No default image: the app finds game.iso or game.ciso in its own files directory.
-    set(APP_DEFS ${ANDROID_DEFS} ${GCN_ENTRY_DEFS})
-    list(FILTER APP_DEFS EXCLUDE REGEX "^GCN_DEFAULT_ISO=")
-    target_compile_definitions(${G_NAME} PRIVATE ${APP_DEFS} GCN_DEFAULT_ISO="")
+    target_compile_definitions(${G_NAME} PRIVATE ${ANDROID_DEFS} ${GCN_ENTRY_DEFS})
     # NativeActivity resolves this symbol by name; without it the linker drops the glue.
     target_link_options(${G_NAME} PRIVATE -u ANativeActivity_onCreate)
 
@@ -782,8 +786,6 @@ function(gcn_add_game)
     # On the C family's sources only: the Xcode generator does not split a target's
     # definitions by language, and Swift takes no valued ones.
     set(VOS_DEFS ${GCN_GAME_DEFS} ${GCN_ENTRY_DEFS} ${GCN_GL_DEFS})
-    list(FILTER VOS_DEFS EXCLUDE REGEX "^GCN_DEFAULT_ISO=")
-    list(APPEND VOS_DEFS GCN_DEFAULT_ISO="")
     set(VOS_C_SOURCES ${VOS_SOURCES})
     list(FILTER VOS_C_SOURCES EXCLUDE REGEX "\\.swift$")
     set_source_files_properties(${VOS_C_SOURCES} PROPERTIES COMPILE_DEFINITIONS "${VOS_DEFS}"

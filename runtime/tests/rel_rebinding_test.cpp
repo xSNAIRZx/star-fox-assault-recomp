@@ -141,28 +141,28 @@ int main() {
         // .text starts 16 bytes later. A stale mapping must be rejected before a still
         // valid old canonical function slot can dispatch.
         set_module(kInfoA, kTableA, 6, "new.rel", 32, kSectionB, 0, 0);
+        put_be32(kInfoA + 0x14, kStringTable + 32);  // OSLink made the name pointer absolute
         require(rels_canon(callback) == callback,
                 "reused module header retained the old canonical mapping");
         require(rels_bind(callback) != 0, "current variant was not discovered by the module list");
         require(rels_canon(callback) == kNewCanon + (callback - kSectionB),
                 "callback did not rebind to the current variant's canonical offset");
 
-        // OSUnlink can restore a resident module header to file-relative section offsets
-        // before dispatching its epilog callback. The mapping must remain valid through
-        // that callback, then be retired by the post-OSUnlink hook.
+        // OSUnlink restores file-relative section offsets but leaves code in RAM.
+        // A callback registered earlier can run after the SDK returns.
         put_be32(0x800030C8, 0);
         put_be32(kInfoA + 4, 0);
         put_be32(kInfoA + 8, 0);
-        put_be32(kTableA + 8, 0xD5);  // .text file offset 0xD4, executable flag set
+        put_be32(kInfoA + 0x14, 32);
+        put_be32(kTableA + 8, (kSectionB - kInfoA) | 1u);
         require(rels_canon(callback) == kNewCanon + (callback - kSectionB),
                 "resident callback was rejected after its header became unlinked/raw");
         rels_unlinked(kInfoA);
-        require(rels_canon(callback) == callback,
-                "completed OSUnlink did not retire its resident mapping");
+        require(rels_canon(callback) == kNewCanon + (callback - kSectionB),
+                "completed OSUnlink discarded a resident callback");
 
-        // A custom linker may reuse an executable range while old and new module-info
-        // records are both still listed. Registering the new module must retire the
-        // overlapping range globally, even though the old header has a different address.
+        // A new link can reuse an unlinked module's code range even though its header
+        // lives elsewhere. The new mapping must win after the reuse.
         put_be32(0x800030C8, kInfoOverlapA);
         set_module(kInfoOverlapA, kTableOverlapA, 6, "old.rel", 64, kSectionOverlap, kInfoOverlapB, 0);
         set_module(kInfoOverlapB, kTableOverlapB, 7, "overlap.rel", 96, kSectionOverlap, 0, kInfoOverlapA);
@@ -170,6 +170,10 @@ int main() {
         const uint32_t overlap_target = kSectionOverlap + 0x40;
         require(rels_canon(overlap_target) == kOldCanon + 0x40,
                 "initial overlapping module did not bind");
+        put_be32(0x800030C8, kInfoOverlapB);
+        put_be32(kInfoOverlapB + 8, 0);
+        put_be32(kTableOverlapA + 8, (kSectionOverlap - kInfoOverlapA) | 1u);
+        rels_unlinked(kInfoOverlapA);
         rels_linked(kInfoOverlapB);
         require(rels_canon(overlap_target) == kOverlapCanon + 0x40,
                 "new overlapping module did not replace the old range");
@@ -185,8 +189,8 @@ int main() {
         set_relinkable(kInfoRelinkB, kTableRelinkB, kRelinkTextB, kRelinkDataB);
         rels_linked(kInfoRelinkB);
         require(rels_section_address(8, 2) == kRelinkDataB, "second copy's data section not in use");
-        put_be32(kTableRelinkB + 8, 0xD5);  // second copy unlinked: file offsets again
-        put_be32(kTableRelinkB + 16, 0x200);
+        put_be32(kTableRelinkB + 8, (kRelinkTextB - kInfoRelinkB) | 1u);
+        put_be32(kTableRelinkB + 16, 0);  // second copy unlinked: BSS detached
         set_relinkable(kInfoRelinkA, kTableRelinkA, kRelinkTextA, kRelinkDataC);  // relinked, new data
         const uint32_t relink_target = kRelinkTextA + 0x20;
         require(rels_canon(relink_target) == kRelinkCanon + 0x20, "relinked copy did not resolve");
@@ -194,10 +198,35 @@ int main() {
                 "relinked copy kept the previous copy's data section");
 
         // While the header is restored to file offsets for unlinking, the bases in use stay.
-        put_be32(kTableRelinkA + 8, 0xD5);
-        put_be32(kTableRelinkA + 16, 0x200);
+        put_be32(kTableRelinkA + 8, (kRelinkTextA - kInfoRelinkA) | 1u);
+        put_be32(kTableRelinkA + 16, 0);
+        put_be32(kInfoRelinkA + 0x10, kTableRelinkA - kInfoRelinkA);
         require(rels_canon(relink_target) == kRelinkCanon + 0x20, "unlinking copy rejected during its epilog");
         require(rels_section_address(8, 2) == kRelinkDataC, "unlinking header changed the bases in use");
+        rels_unlinked(kInfoRelinkA);
+        require(rels_canon(relink_target) == kRelinkCanon + 0x20, "unlinked copy lost its code mapping");
+        require(rels_section_address(8, 2) == kRelinkDataC, "unlinked copy lost its BSS base");
+
+        // A new instance of this compilation takes over its section bases.
+        set_relinkable(kInfoRelinkB, kTableRelinkB, kRelinkTextB, kRelinkDataB);
+        rels_linked(kInfoRelinkB);
+        require(rels_canon(relink_target) == relink_target, "old callback could use the new copy's BSS");
+        require(rels_canon(kRelinkTextB + 0x20) == kRelinkCanon + 0x20,
+                "new instance did not take over the mapping");
+
+        // Fresh allocation addresses on repeated loads cannot exhaust the mapping table.
+        for (uint32_t i = 0; i < 520; ++i) {
+            const uint32_t info = 0x81000000u + i * 0x400u;
+            const uint32_t table = info + 0x80u;
+            const uint32_t text = info + 0x100u;
+            set_relinkable(info, table, text, kRelinkDataB);
+            rels_linked(info);
+            put_be32(table + 8, 0x101u);
+            put_be32(table + 16, 0);
+            rels_unlinked(info);
+            require(rels_canon(text + 0x20) == kRelinkCanon + 0x20,
+                    "repeated unlink lost the latest resident callback");
+        }
     } catch (const std::exception& error) {
         std::fprintf(stderr, "rel_rebinding_test: %s\n", error.what());
         return 1;
